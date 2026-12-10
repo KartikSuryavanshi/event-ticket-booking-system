@@ -28,6 +28,7 @@ the UI is a responsive React + Tailwind experience.
 - [TDD & Commit History](#tdd--commit-history)
 - [My AI Usage](#my-ai-usage)
 - [AI Prompt History](#ai-prompt-history)
+- [CI/CD](#cicd)
 - [Deployment](#deployment)
 
 ---
@@ -472,9 +473,40 @@ exported; no real credentials or secrets are included.
 
 ---
 
+## CI/CD
+
+Continuous integration and delivery run through GitHub Actions
+([`.github/workflows/ci-cd.yml`](.github/workflows/ci-cd.yml)).
+
+**On every push and pull request to `main`:**
+
+| Job | Steps |
+| --- | --- |
+| **Backend** | `npm ci` → `lint` → `typecheck` → `test:coverage` → `build` |
+| **Frontend** | `npm ci` → `typecheck` → `test` → `build` |
+
+Both jobs use a Node 20 runner with npm caching. The coverage report and the frontend
+production build are uploaded as workflow artifacts for inspection.
+
+**On a push to `main` (after both CI jobs pass):** the `deploy` job runs. It is
+**opt-in via repository secrets**, so the pipeline stays green before hosting is wired
+up:
+
+| Secret | Target |
+| --- | --- |
+| `RENDER_DEPLOY_HOOK_URL` | Triggers a backend deploy on Render |
+| `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID` | Deploys the frontend to Vercel |
+
+When a target is not configured, its step is skipped and the job logs a notice instead
+of failing. To enable a live deployment, add the relevant secrets under
+**Settings → Secrets and variables → Actions**.
+
+---
+
 ## Deployment
 
-The app is deployment-ready but the submission does not include a live URL.
+The app is deployment-ready and the CI/CD pipeline can publish it automatically once the
+hosting secrets above are configured; the repository itself does not commit a live URL.
 
 - **Backend:** deploy `backend/` to Render/Railway/Fly.io. Set `DATABASE_URL`
   (SQLite file or switch the Prisma datasource to PostgreSQL), a strong `JWT_SECRET`
