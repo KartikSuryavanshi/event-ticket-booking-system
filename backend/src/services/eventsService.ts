@@ -77,4 +77,15 @@ export const eventsService = {
     }
     await prisma.event.delete({ where: { id } });
   },
+
+  async addSeats(id: string, seats: number): Promise<Event> {
+    const event = await prisma.event.findUnique({ where: { id } });
+    if (!event) {
+      throw new NotFoundError('Event not found');
+    }
+    return prisma.event.update({
+      where: { id },
+      data: { seatsAvailable: { increment: seats } },
+    });
+  },
 };

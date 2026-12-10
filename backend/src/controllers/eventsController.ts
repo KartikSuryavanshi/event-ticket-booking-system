@@ -1,6 +1,7 @@
 import type { Request, Response } from 'express';
 import { eventsService } from '../services/eventsService';
 import { asyncHandler } from '../utils/asyncHandler';
+import type { AddSeatsInput } from '../validators/bookings';
 import type {
   CreateEventInput,
   SearchEventsInput,
@@ -39,5 +40,11 @@ export const eventsController = {
   remove: asyncHandler(async (req: Request, res: Response) => {
     await eventsService.remove(req.params.id);
     res.status(204).send();
+  }),
+
+  addSeats: asyncHandler(async (req: Request, res: Response) => {
+    const { seats } = req.body as AddSeatsInput;
+    const event = await eventsService.addSeats(req.params.id, seats);
+    res.status(200).json(event);
   }),
 };
