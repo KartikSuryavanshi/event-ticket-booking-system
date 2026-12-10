@@ -82,7 +82,7 @@ describe('Auth API', () => {
         { name: 'A', email: 'x@example.com', password: 'Password123!' },
         'too short name',
       ],
-    ])('rejects invalid payload %# (%s)', async (payload) => {
+    ])('rejects invalid payload %# (%s)', async (payload, _label) => {
       const response = await request(app)
         .post('/api/auth/register')
         .send(payload as object);
