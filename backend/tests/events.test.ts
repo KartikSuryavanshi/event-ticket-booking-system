@@ -109,7 +109,7 @@ describe('Events API', () => {
       [{ ...validPayload(), seatsAvailable: -1 }, 'negative seats'],
       [{ ...validPayload(), seatsAvailable: 1.5 }, 'fractional seats'],
       [{ ...validPayload(), ticketPrice: 'free' }, 'non-numeric price'],
-    ])('rejects invalid payload %# (%s)', async (payload) => {
+    ])('rejects invalid payload %# (%s)', async (payload, _label) => {
       const admin = await createAdmin();
       const response = await request(app)
         .post('/api/events')
@@ -264,13 +264,13 @@ describe('Events API', () => {
 
       const upcoming = await request(app)
         .get('/api/events/search')
-        .query({ name: 'concert' })
+        .query({ category: 'concert' })
         .set(authHeader(user));
       expect(upcoming.body.map((e: { code: string }) => e.code)).toEqual(['ROCK-1']);
 
       const withPast = await request(app)
         .get('/api/events/search')
-        .query({ name: 'concert', includePast: 'true' })
+        .query({ category: 'concert', includePast: 'true' })
         .set(authHeader(user));
       expect(withPast.body.map((e: { code: string }) => e.code).sort()).toEqual([
         'OLD-1',
