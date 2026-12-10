@@ -40,6 +40,16 @@ export function errorHandler(
     }
   }
 
+  // Body-parser raises this when the incoming JSON is malformed.
+  if (
+    err instanceof SyntaxError &&
+    'type' in err &&
+    (err as SyntaxError & { type?: string }).type === 'entity.parse.failed'
+  ) {
+    res.status(400).json({ message: 'Invalid JSON body', code: 'BAD_REQUEST' });
+    return;
+  }
+
   // Unexpected error: log and hide internals outside development.
   // eslint-disable-next-line no-console
   console.error('[UnhandledError]', err);
